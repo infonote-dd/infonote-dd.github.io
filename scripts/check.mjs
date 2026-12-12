@@ -1,14 +1,14 @@
 // Checks every post for the rules in CLAUDE.md. Errors fail the run; warnings are listed for the daily review.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, config, loadMarkdownDir, plainText } from './lib.mjs';
+import { ROOT, config, loadMarkdownDir, plainText, kstToday } from './lib.mjs';
 
 const posts = loadMarkdownDir('content/posts');
 const errors = [];
 const warnings = [];
 const err = (p, m) => errors.push(`${p.file}: ${m}`);
 const warn = (p, m) => warnings.push(`${p.file}: ${m}`);
-const today = new Date().toISOString().slice(0, 10);
+const today = kstToday();
 const daysAgo = (d) => Math.floor((Date.parse(today) - Date.parse(d)) / 86400000);
 const slugs = new Set(posts.map((p) => p.slug));
 const titles = new Map();
@@ -63,6 +63,7 @@ if (posts.length > 1) {
 }
 
 if (!fs.existsSync(path.join(ROOT, 'static/og-image.png'))) errors.push('static/og-image.png(대표 이미지)가 없습니다');
+if (!fs.existsSync(path.join(ROOT, 'assets/fonts/NanumGothicBold.ttf'))) errors.push('assets/fonts/NanumGothicBold.ttf(글마다 대표 이미지용 글꼴)가 없습니다');
 
 for (const f of ['content/pages/about.md', 'content/pages/privacy.md']) {
   if (!fs.existsSync(path.join(ROOT, f))) errors.push(`${f}가 없습니다`);
