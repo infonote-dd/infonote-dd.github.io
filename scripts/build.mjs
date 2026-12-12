@@ -2,12 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, config, siteUrl, basePath, esc, loadMarkdownDir, renderMarkdown, plainText, kstToday, extractFaq } from './lib.mjs';
+import { renderOgImage } from './og.mjs';
 
 const DIST = path.join(ROOT, 'dist');
 fs.rmSync(DIST, { recursive: true, force: true });
 
-const today = new Date().toISOString().slice(0, 10);
-const todayKst = kstToday(); // the deploy workflow rebuilds daily at 00:05 KST, so expiry notices appear on time
+// Korean date: posts dated today go live and expiry notices appear on time (the deploy workflow rebuilds daily at 00:05 KST).
+const today = kstToday();
 const posts = loadMarkdownDir('content/posts')
   .filter((p) => p.date <= today)
   .sort((a, b) => (b.date + b.slug).localeCompare(a.date + a.slug));
@@ -24,7 +25,7 @@ function write(rel, content) {
 
 const fmtDate = (d) => { const [y, m, dd] = d.split('-'); return `${y}년 ${+m}월 ${+dd}일`; };
 
-function layout({ title, description, urlPath, body, type = 'website', jsonLd = [], noindex = false }) {
+function layout({ title, description, urlPath, body, type = 'website', jsonLd = [], noindex = false, image = '/og-image.png' }) {
   const fullTitle = urlPath === '/' ? `${config.name} - ${config.tagline}` : `${title} | ${config.name}`;
   const v = config.verification || {};
   return `<!DOCTYPE html>
@@ -44,7 +45,7 @@ ${v.naver ? `<meta name="naver-site-verification" content="${esc(v.naver)}">` : 
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(urlPath)}">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="${abs('/og-image.png')}">
+<meta property="og:image" content="${abs(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -87,7 +88,7 @@ for (const p of posts) {
   const { html, toc } = renderMarkdown(p.body);
   const urlPath = `/posts/${p.slug}/`;
   const modified = p.updated || p.date;
-  const expired = p.expires && p.expires < todayKst;
+  const expired = p.expires && p.expires < today;
   const faq = extractFaq(p.body);
   const related = posts.filter((q) => q.slug !== p.slug && q.category === p.category).slice(0, 4);
   const sources = (p.sources || []).map((s) => {
@@ -106,11 +107,13 @@ ${sources ? `<section class="sources" id="sources"><h2>참고한 공식 자료</
 <p class="notice">이 글은 작성일 기준 공개된 자료를 정리한 것입니다. 제도는 바뀔 수 있으니 신청 전 해당 기관의 최신 공지를 꼭 확인하세요.</p>
 </article>
 ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><ul class="cards">${related.map(card).join('')}</ul></section>` : ''}`;
+  const image = `/og/${p.slug}.png`;
+  write(image.slice(1), renderOgImage({ title: p.title, category: p.category, siteName: config.name, siteHost: new URL(siteUrl).host }));
   write(`posts/${p.slug}/index.html`, layout({
-    title: p.title, description: p.description, urlPath, body, type: 'article',
+    title: p.title, description: p.description, urlPath, body, type: 'article', image,
     jsonLd: [{
       '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description,
-      datePublished: p.date, dateModified: modified, inLanguage: 'ko-KR', mainEntityOfPage: abs(urlPath), image: abs('/og-image.png'),
+      datePublished: p.date, dateModified: modified, inLanguage: 'ko-KR', mainEntityOfPage: abs(urlPath), image: abs(image),
       author: { '@type': 'Organization', name: config.author }, publisher: { '@type': 'Organization', name: config.name },
       wordCount: plainText(p.body).length,
     }, breadcrumb([['홈', '/'], [p.category, `/category/${catSlug(p.category)}/`], [p.title, urlPath]]),

@@ -9,6 +9,7 @@
 - `site.config.json`: 사이트 이름, 주소, 카테고리, 카테고리별 공식 출처(`officialSources`), 검색엔진 인증 코드, 애드센스 ID.
 - `ai.config.json`, `scripts/ai.mjs`: 외부 AI 역할 분담과 하루 토큰 한도 (아래 "지휘 구조").
 - `static/`: 사이트 맨 위 경로에 그대로 올라가는 파일 (검색엔진 소유 확인 파일 등). 지우지 않습니다.
+- 글마다 대표 이미지(`/og/<slug>.png`)는 빌드가 글 제목과 카테고리로 자동으로 그립니다 (`scripts/og.mjs`, 글꼴 `assets/fonts/`). 따로 만들 필요가 없고, 글꼴 파일은 지우지 않습니다.
 - `node scripts/check.mjs`: 글 규칙 점검. `node scripts/build.mjs`: 빌드.
 - `.claude/settings.json`의 훅이 `content/`나 `site.config.json`을 고칠 때마다 점검을 자동으로 돌립니다. 오류가 보고되면 다음 일로 넘어가기 전에 고칩니다.
 
