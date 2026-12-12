@@ -109,3 +109,22 @@ export function renderMarkdown(md) {
 
 export const plainText = (md) => md
   .replace(/^#+\s+/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`>|]/g, '').replace(/\s+/g, ' ').trim();
+
+// Today's date in Korea (KST, UTC+9) as YYYY-MM-DD.
+export const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+// Questions and answers under the "## 자주 묻는 질문" heading: each `### question` and the text up to the next heading.
+export function extractFaq(md) {
+  const lines = md.replace(/\r/g, '').split('\n');
+  const start = lines.findIndex((l) => /^##\s+자주\s*묻는\s*질문/.test(l));
+  if (start < 0) return [];
+  const faq = [];
+  let cur = null;
+  for (const line of lines.slice(start + 1)) {
+    if (/^##\s/.test(line)) break;
+    const q = line.match(/^###\s+(.*)$/);
+    if (q) { cur = { q: plainText(q[1]), a: [] }; faq.push(cur); continue; }
+    if (cur) cur.a.push(line);
+  }
+  return faq.map(({ q, a }) => ({ q, a: plainText(a.join('\n')) })).filter((f) => f.q && f.a);
+}

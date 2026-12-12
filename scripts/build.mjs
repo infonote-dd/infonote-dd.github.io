@@ -1,12 +1,13 @@
-// Builds the static site into dist/: pages, category lists, sitemap, RSS, robots.txt.
+// Builds the static site into dist/: pages, category lists, search index, sitemap, RSS, robots.txt.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, config, siteUrl, basePath, esc, loadMarkdownDir, renderMarkdown, plainText } from './lib.mjs';
+import { ROOT, config, siteUrl, basePath, esc, loadMarkdownDir, renderMarkdown, plainText, kstToday, extractFaq } from './lib.mjs';
 
 const DIST = path.join(ROOT, 'dist');
 fs.rmSync(DIST, { recursive: true, force: true });
 
 const today = new Date().toISOString().slice(0, 10);
+const todayKst = kstToday(); // the deploy workflow rebuilds daily at 00:05 KST, so expiry notices appear on time
 const posts = loadMarkdownDir('content/posts')
   .filter((p) => p.date <= today)
   .sort((a, b) => (b.date + b.slug).localeCompare(a.date + a.slug));
@@ -56,6 +57,7 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <header class="site-header"><div class="wrap">
 <a class="logo" href="${link('/')}">${esc(config.name)}</a>
 <nav>${Object.entries(config.categories).map(([n, s]) => `<a href="${link(`/category/${s}/`)}">${esc(n)}</a>`).join('')}</nav>
+<form class="site-search" action="${link('/search/')}" method="get" role="search"><input type="search" name="q" placeholder="글 검색" aria-label="글 검색"></form>
 </div></header>
 <main class="wrap">
 ${body}
@@ -85,6 +87,8 @@ for (const p of posts) {
   const { html, toc } = renderMarkdown(p.body);
   const urlPath = `/posts/${p.slug}/`;
   const modified = p.updated || p.date;
+  const expired = p.expires && p.expires < todayKst;
+  const faq = extractFaq(p.body);
   const related = posts.filter((q) => q.slug !== p.slug && q.category === p.category).slice(0, 4);
   const sources = (p.sources || []).map((s) => {
     const [name, url] = s.split('|').map((x) => x.trim());
@@ -95,9 +99,10 @@ for (const p of posts) {
 <h1>${esc(p.title)}</h1>
 <p class="meta"><time datetime="${p.date}">${fmtDate(p.date)}</time>${p.updated ? ` · 수정 ${fmtDate(p.updated)}` : ''}${p.checked ? ` · 공식 자료 확인 ${fmtDate(p.checked)}` : ''}</p>
 <p class="lead">${esc(p.description)}</p>
+${expired ? `<p class="expired"><strong>안내</strong> 이 글은 ${fmtDate(p.expires)}까지의 정보를 기준으로 작성했습니다. 신청 기간이 끝났거나 내용이 바뀌었을 수 있으니${sources ? ' <a href="#sources">아래 공식 자료</a>에서' : ' 해당 기관 공지에서'} 최신 내용을 꼭 확인하세요.</p>` : ''}
 ${toc.length > 2 ? `<nav class="toc"><strong>목차</strong><ol>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text.replace(/\*\*/g, ''))}</a></li>`).join('')}</ol></nav>` : ''}
 ${html}
-${sources ? `<section class="sources"><h2>참고한 공식 자료</h2><ul>${sources}</ul></section>` : ''}
+${sources ? `<section class="sources" id="sources"><h2>참고한 공식 자료</h2><ul>${sources}</ul></section>` : ''}
 <p class="notice">이 글은 작성일 기준 공개된 자료를 정리한 것입니다. 제도는 바뀔 수 있으니 신청 전 해당 기관의 최신 공지를 꼭 확인하세요.</p>
 </article>
 ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><ul class="cards">${related.map(card).join('')}</ul></section>` : ''}`;
@@ -108,7 +113,11 @@ ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><u
       datePublished: p.date, dateModified: modified, inLanguage: 'ko-KR', mainEntityOfPage: abs(urlPath), image: abs('/og-image.png'),
       author: { '@type': 'Organization', name: config.author }, publisher: { '@type': 'Organization', name: config.name },
       wordCount: plainText(p.body).length,
-    }, breadcrumb([['홈', '/'], [p.category, `/category/${catSlug(p.category)}/`], [p.title, urlPath]])],
+    }, breadcrumb([['홈', '/'], [p.category, `/category/${catSlug(p.category)}/`], [p.title, urlPath]]),
+    ...(faq.length ? [{
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }] : [])],
   }));
 }
 
@@ -140,6 +149,21 @@ for (const p of pages) {
   }));
 }
 
+// Site search: a small index (title, description, category, headings) read by /search.js in the browser.
+write('search.json', JSON.stringify(posts.map((p) => ({
+  t: p.title, d: p.description, c: p.category, date: p.date, u: link(`/posts/${p.slug}/`),
+  h: [...p.body.matchAll(/^#{2,3}\s+(.*)$/gm)].map((m) => plainText(m[1])).join(' '),
+}))));
+write('search/index.html', layout({
+  title: '글 검색', description: `${config.name}의 글을 검색합니다.`, urlPath: '/search/', noindex: true,
+  body: `<h1>글 검색</h1>
+<form class="search-page" action="${link('/search/')}" method="get" role="search"><input id="q" type="search" name="q" placeholder="예: 근로장려금, 연말정산" aria-label="검색어"><button type="submit">검색</button></form>
+<p id="search-status" class="meta" aria-live="polite"></p>
+<ul id="search-results" class="cards"></ul>
+<noscript><p>검색은 자바스크립트가 켜져 있어야 동작합니다. <a href="${link('/')}">전체 글 보기</a></p></noscript>
+<script src="${link('/search.js')}" data-index="${link('/search.json')}" defer></script>`,
+}));
+
 write('404.html', layout({
   title: '페이지를 찾을 수 없습니다', description: '요청한 페이지가 없습니다.', urlPath: '/404.html', noindex: true,
   body: `<h1>페이지를 찾을 수 없습니다</h1><p><a href="${link('/')}">홈으로 가기</a></p>`,
@@ -167,6 +191,7 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${abs
 `);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 fs.copyFileSync(path.join(ROOT, 'assets/style.css'), path.join(DIST, 'style.css'));
+fs.copyFileSync(path.join(ROOT, 'assets/search.js'), path.join(DIST, 'search.js'));
 // static/ holds files served as-is at the site root (search engine verification files, ads.txt, ...).
 if (fs.existsSync(path.join(ROOT, 'static'))) fs.cpSync(path.join(ROOT, 'static'), DIST, { recursive: true });
 if (config.adsenseClient) write('ads.txt', `google.com, ${config.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
