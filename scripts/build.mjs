@@ -25,7 +25,7 @@ function write(rel, content) {
 
 const fmtDate = (d) => { const [y, m, dd] = d.split('-'); return `${y}년 ${+m}월 ${+dd}일`; };
 
-function layout({ title, description, urlPath, body, type = 'website', jsonLd = [], noindex = false, image = '/og-image.png' }) {
+function layout({ title, description, urlPath, body, type = 'website', jsonLd = [], noindex = false, image = '/og-image.png', category = '' }) {
   const fullTitle = urlPath === '/' ? `${config.name} - ${config.tagline}` : `${title} | ${config.name}`;
   const v = config.verification || {};
   return `<!DOCTYPE html>
@@ -57,7 +57,7 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <header class="site-header"><div class="wrap">
 <a class="logo" href="${link('/')}">${esc(config.name)}</a>
-<nav>${Object.entries(config.categories).map(([n, s]) => `<a href="${link(`/category/${s}/`)}">${esc(n)}</a>`).join('')}</nav>
+<nav>${Object.entries(config.categories).map(([n, s]) => `<a href="${link(`/category/${s}/`)}"${n === category || urlPath === `/category/${s}/` ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</nav>
 <form class="site-search" action="${link('/search/')}" method="get" role="search"><input type="search" name="q" placeholder="글 검색" aria-label="글 검색"></form>
 </div></header>
 <main class="wrap">
@@ -110,7 +110,7 @@ ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><u
   const image = `/og/${p.slug}.png`;
   write(image.slice(1), renderOgImage({ title: p.title, category: p.category, siteName: config.name, siteHost: new URL(siteUrl).host }));
   write(`posts/${p.slug}/index.html`, layout({
-    title: p.title, description: p.description, urlPath, body, type: 'article', image,
+    title: p.title, description: p.description, urlPath, body, type: 'article', image, category: p.category,
     jsonLd: [{
       '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description,
       datePublished: p.date, dateModified: modified, inLanguage: 'ko-KR', mainEntityOfPage: abs(urlPath), image: abs(image),
