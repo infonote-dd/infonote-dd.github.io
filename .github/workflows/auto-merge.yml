@@ -1,0 +1,47 @@
+name: Auto-merge posts
+
+# When the Check passes on a post PR (branch post/...), merge it and deploy.
+# Skipped when the PR is a draft or has the "hold" label: the writer opens a draft
+# when the fact-check did not pass, and the operator can add "hold" to stop a merge.
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      startsWith(github.event.workflow_run.head_branch, 'post/')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge the PR
+        run: |
+          PR=$(gh pr list --head "$BRANCH" --state open --json number,isDraft,headRefOid,labels \
+            --jq '.[0] | select(. != null) | "\(.number) \(.isDraft) \(.headRefOid) \([.labels[].name] | index("hold") != null)"')
+          if [ -z "$PR" ]; then echo "No open PR for $BRANCH"; exit 0; fi
+          read -r NUM DRAFT HEAD HOLD <<< "$PR"
+          if [ "$DRAFT" = "true" ]; then echo "PR #$NUM is a draft: not merging"; exit 0; fi
+          if [ "$HOLD" = "true" ]; then echo "PR #$NUM has the hold label: not merging"; exit 0; fi
+          if [ "$HEAD" != "$SHA" ]; then echo "PR #$NUM has newer commits; their own Check will decide"; exit 0; fi
+          gh pr merge "$NUM" --merge --delete-branch --match-head-commit "$SHA"
+          echo "Merged PR #$NUM"
+      # A merge made with this workflow's token does not start other workflows,
+      # so start the deploy explicitly.
+      - name: Deploy
+        run: gh workflow run deploy.yml --ref main
