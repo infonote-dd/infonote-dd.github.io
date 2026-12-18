@@ -105,6 +105,7 @@ ${toc.length > 2 ? `<nav class="toc"><strong>목차</strong><ol>${toc.map((t) =>
 ${html}
 ${sources ? `<section class="sources" id="sources"><h2>참고한 공식 자료</h2><ul>${sources}</ul></section>` : ''}
 <p class="notice">이 글은 작성일 기준 공개된 자료를 정리한 것입니다. 제도는 바뀔 수 있으니 신청 전 해당 기관의 최신 공지를 꼭 확인하세요.</p>
+<p class="origin">이 글의 원본: ${esc(config.name)} 「${esc(p.title)}」 <a href="${abs(urlPath)}">${abs(urlPath)}</a></p>
 </article>
 ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><ul class="cards">${related.map(card).join('')}</ul></section>` : ''}`;
   const image = `/og/${p.slug}.png`;
