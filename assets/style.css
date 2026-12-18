@@ -65,6 +65,7 @@ code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size:
 .sources { margin-top: 40px; font-size: 15px; }
 .sources h2 { font-size: 18px; }
 .notice { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 24px; }
+.origin { font-size: 14px; color: var(--muted); margin-top: 8px; word-break: break-all; }
 .related { margin-top: 40px; }
 .related > h2 { font-size: 18px; }
 .related .card h2 { font-size: 17px; }
