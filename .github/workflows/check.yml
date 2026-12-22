@@ -2,6 +2,8 @@ name: Check
 
 on:
   pull_request:
+    # ready_for_review: taking a PR out of draft re-runs the Check, which lets auto-merge.yml publish it.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   check:
