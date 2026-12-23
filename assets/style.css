@@ -20,8 +20,8 @@ a { color: var(--accent); }
 .site-header { border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 20px; }
 .logo { font-weight: 800; font-size: 20px; color: var(--fg); text-decoration: none; }
-.site-header nav { display: flex; gap: 16px; font-size: 15px; }
-.site-header nav a { color: var(--muted); text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 15px; }
+.site-header nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 .site-header nav a:hover { color: var(--accent); }
 .site-header nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
 .site-search { margin-left: auto; }
