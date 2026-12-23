@@ -55,6 +55,28 @@ function inline(s) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
 }
 
+// A cell that is nothing but a link to one of our posts.
+const POST_LINK = /^\[([^\]]+)\]\((\/posts\/[^)\s]+)\)$/;
+
+// Tables are mostly read on phones, so two shapes get their own markup:
+// - "situation | [post](/posts/...)" in every row becomes a list of large links;
+// - three or more columns of long text get the class `stack`, which CSS turns into one block per row on narrow screens.
+function renderTable(head, rows) {
+  if (head.length === 2 && rows.length && rows.every((r) => r.length === 2 && POST_LINK.test(r[1]))) {
+    return `<ul class="guide">${rows.map(([when, post]) => {
+      const [, text, url] = post.match(POST_LINK);
+      return `<li><a href="${esc(href(url))}"><span class="when">${inline(when)}</span><span class="to">${inline(text)}</span></a></li>`;
+    }).join('')}</ul>`;
+  }
+  const stack = head.length >= 3 && rows.some((r) => plainText(r.join('')).length > STACK_OVER);
+  const role = (name) => (stack ? ` role="${name}"` : ''); // display: block drops the built-in table roles
+  const label = (i) => (stack && i ? ` data-label="${esc(plainText(head[i] || ''))}"` : '');
+  return `<div class="table${stack ? ' stack' : ''}"><table${role('table')}><thead${role('rowgroup')}><tr${role('row')}>${
+    head.map((c) => `<th${role('columnheader')}>${inline(c)}</th>`).join('')}</tr></thead><tbody${role('rowgroup')}>${
+    rows.map((r) => `<tr${role('row')}>${r.map((c, i) => `<td${role('cell')}${label(i)}>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const STACK_OVER = 36; // characters in one row that still fit side by side on a 360px screen
+
 export const headingId = (text, n) => `s${n}`;
 
 // Renders the Markdown subset the posts use. Returns html plus the h2 list for a table of contents.
@@ -88,8 +110,7 @@ export function renderMarkdown(md) {
       const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       const head = cells(rows[0]);
       const body = rows.slice(/^\|[\s:|-]+\|$/.test(rows[1] || '') ? 2 : 1);
-      out.push(`<div class="table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${
-        body.map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      out.push(renderTable(head, body.map(cells)));
       continue;
     }
     if (/^(\s*)([-*]|\d+\.)\s+/.test(line)) {
