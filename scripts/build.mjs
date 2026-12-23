@@ -76,13 +76,14 @@ ${body}
 `;
 }
 
-const card = (p, level = 2) => `<li class="card">
+// showCategory is off where every card is in the same category, so the tag says nothing.
+const card = (p, level, showCategory) => `<li class="card">
 <a href="${link(`/posts/${p.slug}/`)}"><h${level}>${esc(p.title)}</h${level}></a>
-<p>${esc(p.description)}</p>
-<p class="meta"><span class="cat">${esc(p.category)}</span> <time datetime="${p.date}">${fmtDate(p.date)}</time></p>
+<p class="desc">${esc(p.description)}</p>
+<p class="meta">${showCategory ? `<span class="cat">${esc(p.category)}</span> ` : ''}<time datetime="${p.date}">${fmtDate(p.date)}</time></p>
 </li>`;
 
-const cards = (list, level = 2) => `<ul class="cards">${list.map((p) => card(p, level)).join('')}</ul>`;
+const cards = (list, level = 2, showCategory = false) => `<ul class="cards">${list.map((p) => card(p, level, showCategory)).join('')}</ul>`;
 const more = (urlPath, text) => `<p class="more"><a href="${link(urlPath)}">${esc(text)}</a></p>`;
 
 const breadcrumb = (items) => ({
@@ -109,7 +110,7 @@ for (const p of posts) {
   const body = `<article class="post">
 <p class="crumbs"><a href="${link('/')}">홈</a> › <a href="${link(`/category/${catSlug(p.category)}/`)}">${esc(p.category)}</a>${hub ? ` › <a href="${link(hub.path)}">${esc(hub.name)}</a>` : ''}</p>
 <h1>${esc(p.title)}</h1>
-<p class="meta"><time datetime="${p.date}">${fmtDate(p.date)}</time>${p.updated ? ` · 수정 ${fmtDate(p.updated)}` : ''}${p.checked ? ` · 공식 자료 확인 ${fmtDate(p.checked)}` : ''}</p>
+<p class="meta"><time datetime="${p.date}">${fmtDate(p.date)}</time>${p.updated ? ` · <span>수정 ${fmtDate(p.updated)}</span>` : ''}${p.checked ? ` · <span>공식 자료 확인 ${fmtDate(p.checked)}</span>` : ''}</p>
 <p class="lead">${esc(p.description)}</p>
 ${expired ? `<p class="expired"><strong>안내</strong> 이 글은 ${fmtDate(p.expires)}까지의 정보를 기준으로 작성했습니다. 신청 기간이 끝났거나 내용이 바뀌었을 수 있으니${sources ? ' <a href="#sources">아래 공식 자료</a>에서' : ' 해당 기관 공지에서'} 최신 내용을 꼭 확인하세요.</p>` : ''}
 ${toc.length > 2 ? `<nav class="toc"><strong>목차</strong><ol>${toc.map((t) => `<li><a href="#${t.id}">${esc(t.text.replace(/\*\*/g, ''))}</a></li>`).join('')}</ol></nav>` : ''}
@@ -152,7 +153,7 @@ for (const h of openHubs) {
   write(image.slice(1), renderOgImage({ title: h.title, category: h.category, siteName: config.name, siteHost: new URL(siteUrl).host }));
   write(`${h.path.slice(1)}index.html`, layout({
     title: h.title, description: h.description, urlPath: h.path, image, category: h.category,
-    body: `<article class="post">
+    body: `<article class="post hub">
 <p class="crumbs"><a href="${link('/')}">홈</a> › <a href="${link(`/category/${catSlug(h.category)}/`)}">${esc(h.category)}</a></p>
 <h1>${esc(h.title)}</h1>
 <p class="lead">${esc(h.description)}</p>
@@ -171,8 +172,8 @@ const recent = [...posts].sort((a, b) => lastChanged(b).localeCompare(lastChange
 write('index.html', layout({
   title: config.name, description: config.tagline, urlPath: '/',
   body: `<section class="hero"><h1>${esc(config.name)}</h1><p>${esc(config.tagline)}</p></section>
-${openHubs.length ? `<nav class="hubs" aria-label="묶음">${openHubs.map((h) => `<a href="${link(h.path)}">${esc(h.name)} <span>${h.posts.length}</span></a>`).join('')}</nav>` : ''}
-<section class="group"><h2>최근 글</h2>${cards(recent, 3)}</section>
+${openHubs.length ? `<nav class="hubs" aria-label="묶음">${openHubs.map((h) => `<a href="${link(h.path)}">${esc(h.name)} <span>${h.posts.length}편</span></a>`).join('')}</nav>` : ''}
+<section class="group"><h2>최근 글</h2>${cards(recent, 3, true)}</section>
 ${Object.entries(config.categories).map(([name, slug]) => {
     const list = posts.filter((p) => p.category === name);
     if (!list.length) return '';

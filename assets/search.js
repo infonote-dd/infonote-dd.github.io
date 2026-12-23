@@ -35,7 +35,7 @@
       const a = el('a');
       a.href = p.u;
       a.append(el('h2', '', p.t));
-      li.append(a, el('p', '', p.d));
+      li.append(a, el('p', 'desc', p.d));
       const meta = el('p', 'meta');
       const time = el('time', '', fmtDate(p.date));
       time.dateTime = p.date;
