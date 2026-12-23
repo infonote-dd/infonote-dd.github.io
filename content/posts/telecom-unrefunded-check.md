@@ -3,6 +3,8 @@ title: 통신비 미환급금 조회와 환급 신청 방법 (스마트초이스
 description: 휴대전화·유선전화를 해지한 뒤 돌려받지 못한 과납요금이나 보증금은 스마트초이스 '통신 미환급액 조회'에서 이름과 주민등록번호로 무료 조회하고, 로그인 후 본인 계좌로 환급 신청할 수 있습니다. 대상과 절차, 조회가 안 되는 경우를 정리했습니다.
 date: 2026-12-23
 category: IT·디지털
+hub: phone
+lifecycle: stable
 checked: 2026-12-23
 sources:
   - 스마트초이스 - 통신 미환급액 조회 | https://www.smartchoice.or.kr/smc/service/refund.do

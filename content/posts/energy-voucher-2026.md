@@ -3,6 +3,9 @@ title: 에너지바우처 신청 대상과 금액·사용법 (2026년 12월 31�
 description: 2026년도 에너지바우처는 기초생활 수급 가구 중 노인·영유아·장애인 등이 있으면 받을 수 있고, 신청은 12월 31일까지입니다. 대상, 세대원 수별 금액, 신청과 사용 방법을 정리했습니다.
 date: 2026-12-11
 category: 정부지원금
+hub: living-support
+lifecycle: yearly
+renew: 06-15
 checked: 2026-12-11
 expires: 2026-12-31
 sources:

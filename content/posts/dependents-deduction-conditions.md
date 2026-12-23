@@ -3,6 +3,9 @@ title: 연말정산 부양가족 공제 조건 (나이·소득 기준 정리)
 description: 부양가족 기본공제는 1인당 150만 원이고, 나이는 부모 60세 이상·자녀 20세 이하, 소득은 연 100만 원(근로소득만 있으면 총급여 500만 원) 이하여야 합니다. 국세청 안내로 정리했습니다.
 date: 2026-12-12
 category: 세금·환급
+hub: year-end-tax
+lifecycle: yearly
+renew: 12-16
 checked: 2026-12-12
 sources:
   - 국세청 보도자료 '자주 하는 연말정산 실수! 오답노트를 공개합니다' (2026.1.23.) | https://nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212

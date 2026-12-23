@@ -3,6 +3,8 @@ title: 내 명의 휴대폰 개통 조회와 가입제한 신청 방법 (엠세�
 description: 내 명의로 개통된 휴대폰이 있는지는 엠세이퍼(msafer.or.kr)의 가입사실현황조회로 무료로 확인하고, 가입제한서비스로 새 개통을 미리 막을 수 있습니다. 조회·차단 방법과 명의도용 피해 대응 절차를 정리했습니다.
 date: 2026-12-14
 category: IT·디지털
+hub: phone
+lifecycle: stable
 checked: 2026-12-14
 sources:
   - 찾기 쉬운 생활법령정보(법제처) - 휴대전화 명의도용 | https://m.easylaw.go.kr/MOB/CsmInfoRetrieve.laf?csmSeq=1650&ccfNo=2&cciNo=2&cnpClsNo=1

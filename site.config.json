@@ -14,6 +14,46 @@
     "IT·디지털": "it",
     "신기술": "tech"
   },
+  "hubs": {
+    "_comment": "묶음(content/hubs/<slug>.md)은 글이 openAt편 모이면 /topic/<slug>/ 페이지가 열립니다.",
+    "openAt": 3
+  },
+  "home": {
+    "recent": 6,
+    "perCategory": 5
+  },
+  "review": {
+    "_comment": "글 수명(lifecycle)별 재확인. yearly는 글마다 적은 renew(MM-DD)에, often·stable은 checked에서 아래 일수가 지나면 다시 확인합니다.",
+    "perDay": 2,
+    "days": {
+      "often": 60,
+      "stable": 365
+    },
+    "maxLagDays": 30
+  },
+  "categoryPolicy": {
+    "_comment": "established에 없는 분류는 '새로 여는 분류'로 봅니다. 한 번에 하나만, 공식 출처와 주제 minTopics개가 있어야 하고, 글 minTopics편이 쌓이면 established로 옮깁니다.",
+    "established": [
+      "정부지원금",
+      "세금·환급",
+      "생활정보",
+      "금융",
+      "부동산",
+      "IT·디지털",
+      "신기술"
+    ],
+    "minTopics": 10
+  },
+  "noYearInSlugFrom": "2026-12-24",
+  "searchReview": {
+    "_comment": "월간 점검(scripts/search-report.mjs)의 판단 기준. 첫 값은 임의로 정한 출발점이라 자료가 쌓이면 고칩니다.",
+    "minTotalImpressions": 500,
+    "newPostDays": 60,
+    "mergeAfterDays": 90,
+    "mergeMaxImpressions": 10,
+    "titleMinImpressions": 100,
+    "titleMaxCtr": 0.01
+  },
   "verification": {
     "google": "nzNtYBsGcbdULXJ3GnPqS_pqalNzwXmKnDY_n_vUy-w",
     "naver": "17bf9fdf5b050559c3577518e9eca09f0252155d"

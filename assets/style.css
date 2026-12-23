@@ -39,11 +39,25 @@ main { padding: 28px 20px 48px; }
 .cards { list-style: none; padding: 0; margin: 0; }
 .card { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .card a { text-decoration: none; color: inherit; }
-.card h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.45; }
-.card a:hover h2 { color: var(--accent); }
+.card h2, .card h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.45; }
+.card a:hover h2, .card a:hover h3 { color: var(--accent); }
 .card p { margin: 0 0 6px; color: var(--muted); font-size: 15px; }
 .meta { color: var(--muted); font-size: 14px; }
 .cat { background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+
+.hubs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.hubs a { padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 700; text-decoration: none; }
+.hubs span { font-weight: 400; }
+.group { margin-top: 32px; }
+.group > h2 { margin: 0 0 4px; font-size: 22px; padding-bottom: 8px; border-bottom: 2px solid var(--fg); }
+.group > h2 a { color: inherit; text-decoration: none; }
+.group > h2 a:hover { color: var(--accent); }
+.group .card h3 { font-size: 18px; }
+.titles { list-style: none; padding: 0; margin: 0; }
+.titles li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.titles a { color: var(--fg); text-decoration: none; }
+.titles a:hover { color: var(--accent); }
+.more { margin: 10px 0 0; font-size: 15px; }
 
 .crumbs { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
 .crumbs a { color: var(--muted); }

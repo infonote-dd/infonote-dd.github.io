@@ -4,6 +4,9 @@ description: 근로장려금은 단독 2,200만·홑벌이 3,200만·맞벌이 4
 date: 2026-12-11
 updated: 2026-12-11
 category: 세금·환급
+hub: eitc
+lifecycle: yearly
+renew: [03-01, 05-01]
 checked: 2026-12-11
 expires: 2027-03-01
 sources:
