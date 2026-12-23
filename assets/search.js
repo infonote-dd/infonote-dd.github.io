@@ -22,7 +22,7 @@
     const hits = index
       .map((p) => {
         const title = norm(p.t);
-        const all = norm(`${p.t} ${p.d} ${p.c} ${p.h}`).replace(/\s/g, '');
+        const all = norm(`${p.t} ${p.d} ${p.c} ${p.b || ''} ${p.h}`).replace(/\s/g, '');
         if (!words.every((w) => all.includes(w))) return null;
         // Title matches rank first, then newer posts.
         return { p, score: words.filter((w) => title.replace(/\s/g, '').includes(w)).length };

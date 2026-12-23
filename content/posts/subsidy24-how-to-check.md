@@ -3,6 +3,7 @@ title: 보조금24로 내가 받을 수 있는 정부지원금 한 번에 조회
 description: 정부24의 보조금24 서비스로 나와 가족이 받을 수 있는 정부지원금을 한 번에 찾는 방법을 단계별로 정리했습니다. 조회 후 신청하는 법과 주의할 점까지 확인하세요.
 date: 2026-12-11
 category: 정부지원금
+lifecycle: stable
 checked: 2026-12-11
 sources:
   - 복지로 - 쉽고 편하게, 보조금24 숨은 나의 혜택 찾기 | https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1304272_1118.html

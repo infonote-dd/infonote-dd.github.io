@@ -3,6 +3,8 @@ title: 전입신고와 확정일자 받는 방법, 기한·비용·효력 정리
 description: 전입신고는 이사한 날부터 14일 이내에 주민센터나 정부24에서 하고, 확정일자는 주민센터에서 계약서에 1건 600원으로 받습니다. 대항력과 우선변제권이 생기는 시점, 임대차 신고 때 확정일자가 함께 부여되는 경우를 정리했습니다.
 date: 2026-12-15
 category: 부동산
+hub: lease
+lifecycle: stable
 checked: 2026-12-15
 sources:
   - 찾기쉬운 생활법령정보(법제처) - 전입신고와 확정일자 | https://www.easylaw.go.kr/CSA/template/hwp/csm/666/4-1-1-18/parsed/content.view.html

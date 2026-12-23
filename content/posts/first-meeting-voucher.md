@@ -3,6 +3,9 @@ title: 첫만남이용권 금액과 사용기간, 신청 방법 (첫째 200만·
 description: 첫만남이용권은 출생아에게 첫째 200만 원, 둘째 이후 300만 원을 바우처로 한 번에 주는 제도입니다. 2024년 이후 태어난 아이는 출생일부터 2년이 되는 날까지 쓸 수 있고, 출생신고 후 행정복지센터나 복지로·정부24에서 신청합니다.
 date: 2026-12-19
 category: 정부지원금
+hub: birth-childcare
+lifecycle: yearly
+renew: 01-15
 checked: 2026-12-19
 expires: 2027-03-31
 sources:

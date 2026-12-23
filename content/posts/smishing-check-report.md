@@ -3,6 +3,8 @@ title: 스미싱 문자 예방법과 신고 방법 (118·보호나라 확인)
 description: 의심 문자의 링크는 누르지 말고, 보호나라 카카오톡 채널의 스미싱·피싱 확인서비스로 확인한 뒤 118이나 통합신고대응센터에 신고합니다. 악성 앱이 깔렸을 때 할 일까지 KISA 안내로 정리했습니다.
 date: 2026-12-18
 category: IT·디지털
+hub: phone
+lifecycle: stable
 checked: 2026-12-18
 sources:
   - 한국인터넷진흥원(KISA) - 스미싱·큐싱 공격 대응 | https://www.kisa.or.kr/1020601

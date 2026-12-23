@@ -128,3 +128,67 @@ export function extractFaq(md) {
   }
   return faq.map(({ q, a }) => ({ q, a: plainText(a.join('\n')) })).filter((f) => f.q && f.a);
 }
+
+// Posts in content/posts. A file with `mergedInto: <slug>` is a retired post: only its address lives on, as a redirect.
+export function loadPosts() {
+  const all = loadMarkdownDir('content/posts');
+  return { posts: all.filter((p) => !p.mergedInto), merged: all.filter((p) => p.mergedInto) };
+}
+
+// Hubs (content/hubs/<slug>.md) group posts below a category. A hub page opens once it has config.hubs.openAt posts,
+// so readers and search engines never see a near-empty page.
+export function loadHubs(posts) {
+  return loadMarkdownDir('content/hubs').map((h) => {
+    const list = posts.filter((p) => p.hub === h.slug).sort((a, b) => lastChanged(b).localeCompare(lastChanged(a)));
+    return { ...h, posts: list, open: list.length >= config.hubs.openAt, path: `/topic/${h.slug}/` };
+  });
+}
+export const lastChanged = (p) => `${p.updated || p.date}${p.slug}`;
+
+// How often a post's facts change. Values of the `lifecycle` front matter key.
+export const LIFECYCLES = { yearly: '해마다 바뀜', often: '수시로 바뀜', stable: '거의 안 바뀜' };
+
+export const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+export const renewDates = (p) => [].concat(p.renew || []);
+
+// The date a post has to be checked against official sources again, counted from its last check.
+// yearly: the next `renew` day (MM-DD), when the new year's rules are out. Passing `expires` alone does not make it
+// due: the page already shows a notice, and there is nothing to update before the new rules exist.
+// often / stable: a fixed number of days, or the day after `expires` if that comes first.
+export function reviewDue(p, checked = p.checked) {
+  if (p.lifecycle === 'yearly') {
+    const year = +checked.slice(0, 4);
+    return [year, year + 1].flatMap((y) => renewDates(p).map((md) => `${y}-${md}`)).filter((d) => d > checked).sort()[0];
+  }
+  const due = addDays(checked, config.review.days[p.lifecycle]);
+  const expiry = p.expires && p.expires >= checked ? addDays(p.expires, 1) : due;
+  return expiry < due ? expiry : due;
+}
+
+// Plays the daily routine forward for a year (perDay checks a day, oldest due first) and reports how far it falls behind.
+export function forecastReviews(posts, today, days = 365) {
+  const queue = posts.map((p) => ({ p, due: reviewDue(p) }));
+  let checks = 0;
+  let maxLag = 0;
+  for (let i = 0; i < days; i++) {
+    const day = addDays(today, i);
+    const waiting = queue.filter((q) => q.due <= day).sort((a, b) => a.due.localeCompare(b.due));
+    if (waiting.length) maxLag = Math.max(maxLag, daysBetween(waiting[0].due, day));
+    for (const q of waiting.slice(0, config.review.perDay)) { q.due = reviewDue({ ...q.p, expires: undefined }, day); checks++; }
+  }
+  return { checks, maxLag };
+}
+
+// content/topics.md: the topics listed under each `## <category>` heading, with their [묶음: <slug>] tag.
+export function loadTopics() {
+  const file = path.join(ROOT, 'content/topics.md');
+  const topics = [];
+  let section = '';
+  for (const line of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split(/\r?\n/)) {
+    const h = line.match(/^##\s+(.*)$/);
+    if (h) { section = h[1].trim(); continue; }
+    if (section && /^- /.test(line)) topics.push({ section, text: line.slice(2), hub: (line.match(/\[묶음:\s*([^\]]+)\]/) || [])[1]?.trim() });
+  }
+  return topics;
+}

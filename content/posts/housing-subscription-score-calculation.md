@@ -3,6 +3,8 @@ title: 청약 가점 계산 방법과 항목별 점수표 (84점 만점)
 description: 청약 가점은 무주택기간(32점), 부양가족 수(35점), 청약통장 가입기간(17점)을 더해 84점 만점으로 매깁니다. 청약홈 기준으로 항목별 점수표와 무주택기간·부양가족을 세는 기준을 정리했습니다.
 date: 2026-12-21
 category: 부동산
+hub: housing-subscription
+lifecycle: stable
 checked: 2026-12-21
 sources:
   - 청약홈 - APT 청약안내 당첨자선정(가점제) | https://www.applyhome.co.kr/ar/ara/selectSubscrptIntroPreawnerSlctnView.do

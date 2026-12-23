@@ -1,7 +1,7 @@
-// Builds the static site into dist/: pages, category lists, search index, sitemap, RSS, robots.txt.
+// Builds the static site into dist/: pages, category lists, hub pages, search index, sitemap, RSS, robots.txt.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, config, siteUrl, basePath, esc, loadMarkdownDir, renderMarkdown, plainText, kstToday, extractFaq } from './lib.mjs';
+import { ROOT, config, siteUrl, basePath, esc, loadMarkdownDir, renderMarkdown, plainText, kstToday, extractFaq, loadPosts, loadHubs, lastChanged } from './lib.mjs';
 import { renderOgImage } from './og.mjs';
 
 const DIST = path.join(ROOT, 'dist');
@@ -9,10 +9,14 @@ fs.rmSync(DIST, { recursive: true, force: true });
 
 // Korean date: posts dated today go live and expiry notices appear on time (the deploy workflow rebuilds daily at 00:05 KST).
 const today = kstToday();
-const posts = loadMarkdownDir('content/posts')
+const loaded = loadPosts();
+const posts = loaded.posts
   .filter((p) => p.date <= today)
   .sort((a, b) => (b.date + b.slug).localeCompare(a.date + a.slug));
 const pages = loadMarkdownDir('content/pages');
+const hubs = loadHubs(posts);
+const openHubs = hubs.filter((h) => h.open).sort((a, b) => b.posts.length - a.posts.length);
+const openHubOf = (p) => openHubs.find((h) => h.slug === p.hub);
 const catSlug = (c) => config.categories[c] || 'etc';
 const link = (p) => `${basePath}${p}`;
 const abs = (p) => `${siteUrl}${p}`;
@@ -72,11 +76,14 @@ ${body}
 `;
 }
 
-const card = (p) => `<li class="card">
-<a href="${link(`/posts/${p.slug}/`)}"><h2>${esc(p.title)}</h2></a>
+const card = (p, level = 2) => `<li class="card">
+<a href="${link(`/posts/${p.slug}/`)}"><h${level}>${esc(p.title)}</h${level}></a>
 <p>${esc(p.description)}</p>
 <p class="meta"><span class="cat">${esc(p.category)}</span> <time datetime="${p.date}">${fmtDate(p.date)}</time></p>
 </li>`;
+
+const cards = (list, level = 2) => `<ul class="cards">${list.map((p) => card(p, level)).join('')}</ul>`;
+const more = (urlPath, text) => `<p class="more"><a href="${link(urlPath)}">${esc(text)}</a></p>`;
 
 const breadcrumb = (items) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -90,13 +97,17 @@ for (const p of posts) {
   const modified = p.updated || p.date;
   const expired = p.expires && p.expires < today;
   const faq = extractFaq(p.body);
-  const related = posts.filter((q) => q.slug !== p.slug && q.category === p.category).slice(0, 4);
+  const hub = openHubOf(p);
+  // Posts from the same hub first, then the rest of the category.
+  const others = posts.filter((q) => q.slug !== p.slug && q.category === p.category);
+  const sameHub = others.filter((q) => p.hub && q.hub === p.hub);
+  const related = [...sameHub, ...others.filter((q) => !sameHub.includes(q))].slice(0, 4);
   const sources = (p.sources || []).map((s) => {
     const [name, url] = s.split('|').map((x) => x.trim());
     return url ? `<li><a href="${esc(url)}" rel="noopener" target="_blank">${esc(name)}</a></li>` : `<li>${esc(name)}</li>`;
   }).join('');
   const body = `<article class="post">
-<p class="crumbs"><a href="${link('/')}">홈</a> › <a href="${link(`/category/${catSlug(p.category)}/`)}">${esc(p.category)}</a></p>
+<p class="crumbs"><a href="${link('/')}">홈</a> › <a href="${link(`/category/${catSlug(p.category)}/`)}">${esc(p.category)}</a>${hub ? ` › <a href="${link(hub.path)}">${esc(hub.name)}</a>` : ''}</p>
 <h1>${esc(p.title)}</h1>
 <p class="meta"><time datetime="${p.date}">${fmtDate(p.date)}</time>${p.updated ? ` · 수정 ${fmtDate(p.updated)}` : ''}${p.checked ? ` · 공식 자료 확인 ${fmtDate(p.checked)}` : ''}</p>
 <p class="lead">${esc(p.description)}</p>
@@ -107,7 +118,7 @@ ${sources ? `<section class="sources" id="sources"><h2>참고한 공식 자료</
 <p class="notice">이 글은 작성일 기준 공개된 자료를 정리한 것입니다. 제도는 바뀔 수 있으니 신청 전 해당 기관의 최신 공지를 꼭 확인하세요.</p>
 <p class="origin">이 글의 원본: ${esc(config.name)} 「${esc(p.title)}」 <a href="${abs(urlPath)}">${abs(urlPath)}</a></p>
 </article>
-${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><ul class="cards">${related.map(card).join('')}</ul></section>` : ''}`;
+${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2>${cards(related)}${hub ? more(hub.path, `${hub.name} 글 ${hub.posts.length}편 모두 보기`) : ''}</section>` : ''}`;
   const image = `/og/${p.slug}.png`;
   write(image.slice(1), renderOgImage({ title: p.title, category: p.category, siteName: config.name, siteHost: new URL(siteUrl).host }));
   write(`posts/${p.slug}/index.html`, layout({
@@ -117,7 +128,7 @@ ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><u
       datePublished: p.date, dateModified: modified, inLanguage: 'ko-KR', mainEntityOfPage: abs(urlPath), image: abs(image),
       author: { '@type': 'Organization', name: config.author }, publisher: { '@type': 'Organization', name: config.name },
       wordCount: plainText(p.body).length,
-    }, breadcrumb([['홈', '/'], [p.category, `/category/${catSlug(p.category)}/`], [p.title, urlPath]]),
+    }, breadcrumb([['홈', '/'], [p.category, `/category/${catSlug(p.category)}/`], ...(hub ? [[hub.name, hub.path]] : []), [p.title, urlPath]]),
     ...(faq.length ? [{
       '@context': 'https://schema.org', '@type': 'FAQPage',
       mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
@@ -125,22 +136,66 @@ ${related.length ? `<section class="related"><h2>함께 보면 좋은 글</h2><u
   }));
 }
 
-// Home
+// Retired posts: the old address sends readers and search engines to the post it was merged into.
+for (const p of loaded.merged) {
+  const target = `/posts/${p.mergedInto}/`;
+  write(`posts/${p.slug}/index.html`, `<!DOCTYPE html>
+<html lang="${config.lang}"><head><meta charset="utf-8"><title>${esc(p.title || config.name)}</title>
+<link rel="canonical" href="${abs(target)}"><meta http-equiv="refresh" content="0; url=${link(target)}"></head>
+<body><p>이 글은 다른 글과 합쳤습니다. <a href="${link(target)}">합친 글로 이동</a></p></body></html>
+`);
+}
+
+// Hub pages: a short guide written by hand, then every post in the hub. Not built until the hub has enough posts.
+for (const h of openHubs) {
+  const image = `/og/topic-${h.slug}.png`;
+  write(image.slice(1), renderOgImage({ title: h.title, category: h.category, siteName: config.name, siteHost: new URL(siteUrl).host }));
+  write(`${h.path.slice(1)}index.html`, layout({
+    title: h.title, description: h.description, urlPath: h.path, image, category: h.category,
+    body: `<article class="post">
+<p class="crumbs"><a href="${link('/')}">홈</a> › <a href="${link(`/category/${catSlug(h.category)}/`)}">${esc(h.category)}</a></p>
+<h1>${esc(h.title)}</h1>
+<p class="lead">${esc(h.description)}</p>
+${renderMarkdown(h.body).html}
+</article>
+<section class="group"><h2>${esc(h.name)} 글 ${h.posts.length}편</h2>${cards(h.posts, 3)}</section>`,
+    jsonLd: [{
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: h.title, description: h.description, url: abs(h.path), inLanguage: 'ko-KR',
+      mainEntity: { '@type': 'ItemList', itemListElement: h.posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/posts/${p.slug}/`), name: p.title })) },
+    }, breadcrumb([['홈', '/'], [h.category, `/category/${catSlug(h.category)}/`], [h.name, h.path]])],
+  }));
+}
+
+// Home: recent posts, then hubs and the newest titles of each category, so the page stays short as posts pile up.
+const recent = [...posts].sort((a, b) => lastChanged(b).localeCompare(lastChanged(a))).slice(0, config.home.recent);
 write('index.html', layout({
   title: config.name, description: config.tagline, urlPath: '/',
   body: `<section class="hero"><h1>${esc(config.name)}</h1><p>${esc(config.tagline)}</p></section>
-<ul class="cards">${posts.map(card).join('')}</ul>`,
+${openHubs.length ? `<nav class="hubs" aria-label="묶음">${openHubs.map((h) => `<a href="${link(h.path)}">${esc(h.name)} <span>${h.posts.length}</span></a>`).join('')}</nav>` : ''}
+<section class="group"><h2>최근 글</h2>${cards(recent, 3)}</section>
+${Object.entries(config.categories).map(([name, slug]) => {
+    const list = posts.filter((p) => p.category === name);
+    if (!list.length) return '';
+    return `<section class="group"><h2><a href="${link(`/category/${slug}/`)}">${esc(name)}</a></h2>
+<ul class="titles">${list.slice(0, config.home.perCategory).map((p) => `<li><a href="${link(`/posts/${p.slug}/`)}">${esc(p.title)}</a></li>`).join('')}</ul>
+${list.length > config.home.perCategory ? more(`/category/${slug}/`, `${name} 글 ${list.length}편 모두 보기`) : ''}</section>`;
+  }).filter(Boolean).join('\n')}`,
   jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/'), inLanguage: 'ko-KR' }],
 }));
 
-// Categories
+// Categories: one section per open hub, then the posts outside them.
 for (const [name, slug] of Object.entries(config.categories)) {
   const list = posts.filter((p) => p.category === name);
   const urlPath = `/category/${slug}/`;
+  const groups = openHubs.filter((h) => h.category === name);
+  const rest = list.filter((p) => !groups.some((h) => h.slug === p.hub));
+  const sections = groups.map((h) => `<section class="group"><h2><a href="${link(h.path)}">${esc(h.name)}</a></h2>${cards(h.posts.slice(0, config.home.perCategory), 3)}${
+    h.posts.length > config.home.perCategory ? more(h.path, `${h.name} 글 ${h.posts.length}편 모두 보기`) : ''}</section>`);
+  if (rest.length) sections.push(groups.length ? `<section class="group"><h2>그 밖의 글</h2>${cards(rest, 3)}</section>` : cards(rest));
   write(`category/${slug}/index.html`, layout({
-    title: `${name} 글 모음`, description: `${name} 관련 글 ${list.length}편을 최신순으로 모았습니다.`, urlPath,
+    title: `${name} 글 모음`, description: `${name} 관련 글 ${list.length}편을 ${groups.length ? '주제별로' : '최신순으로'} 모았습니다.`, urlPath,
     noindex: list.length === 0,
-    body: `<h1>${esc(name)}</h1><ul class="cards">${list.map(card).join('') || '<li>아직 글이 없습니다.</li>'}</ul>`,
+    body: `<h1>${esc(name)}</h1>${sections.join('\n') || '<p>아직 글이 없습니다.</p>'}`,
     jsonLd: [breadcrumb([['홈', '/'], [name, urlPath]])],
   }));
 }
@@ -155,7 +210,7 @@ for (const p of pages) {
 
 // Site search: a small index (title, description, category, headings) read by /search.js in the browser.
 write('search.json', JSON.stringify(posts.map((p) => ({
-  t: p.title, d: p.description, c: p.category, date: p.date, u: link(`/posts/${p.slug}/`),
+  t: p.title, d: p.description, c: p.category, b: hubs.find((h) => h.slug === p.hub)?.name, date: p.date, u: link(`/posts/${p.slug}/`),
   h: [...p.body.matchAll(/^#{2,3}\s+(.*)$/gm)].map((m) => plainText(m[1])).join(' '),
 }))));
 write('search/index.html', layout({
@@ -164,7 +219,7 @@ write('search/index.html', layout({
 <form class="search-page" action="${link('/search/')}" method="get" role="search"><input id="q" type="search" name="q" placeholder="예: 근로장려금, 연말정산" aria-label="검색어"><button type="submit">검색</button></form>
 <p id="search-status" class="meta" aria-live="polite"></p>
 <ul id="search-results" class="cards"></ul>
-<noscript><p>검색은 자바스크립트가 켜져 있어야 동작합니다. <a href="${link('/')}">전체 글 보기</a></p></noscript>
+<noscript><p>검색은 자바스크립트가 켜져 있어야 동작합니다. <a href="${link('/')}">홈에서 분류별로 보기</a></p></noscript>
 <script src="${link('/search.js')}" data-index="${link('/search.json')}" defer></script>`,
 }));
 
@@ -180,6 +235,7 @@ const urls = [
   ...Object.entries(config.categories)
     .filter(([n]) => posts.some((p) => p.category === n))
     .map(([n, s]) => [`/category/${s}/`, posts.find((p) => p.category === n).date]),
+  ...openHubs.map((h) => [h.path, h.posts[0].updated || h.posts[0].date]),
   ...pages.map((p) => [`/${p.slug}/`, p.updated || p.date || today]),
 ];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -200,4 +256,4 @@ fs.copyFileSync(path.join(ROOT, 'assets/search.js'), path.join(DIST, 'search.js'
 if (fs.existsSync(path.join(ROOT, 'static'))) fs.cpSync(path.join(ROOT, 'static'), DIST, { recursive: true });
 if (config.adsenseClient) write('ads.txt', `google.com, ${config.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 
-console.log(`Built ${posts.length} posts, ${pages.length} pages into dist/`);
+console.log(`Built ${posts.length} posts, ${openHubs.length} hubs, ${pages.length} pages into dist/`);
