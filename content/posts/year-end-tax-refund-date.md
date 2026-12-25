@@ -14,6 +14,7 @@ sources:
   - 국세청 - 근로소득 연말정산 안내 | https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6591&cntntsId=7870
   - 국가법령정보센터 - 소득세법 제137조(근로소득세액의 연말정산) | https://law.go.kr/LSW/lsLawLinkInfo.do?lsJoLnkSeq=1001061207&chrClsCd=010202
   - 국가법령정보센터 - 소득세법 제143조(원천징수영수증의 발급) | https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000821267
+  - 국가법령정보센터 - 소득·세액공제신고서 서식 (분납신청 여부) | https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=157666171&bylClsCd=110202
   - 정책브리핑 - 국세청, 연말정산 환급금 18일 조기 지급 (2025.3.) | https://www.korea.kr/news/policyNewsView.do?newsId=148940234
 ---
 **연말정산 환급금은 국세청이 회사에 지급하고, 회사가 직원에게 나누어 줍니다.** 국세청이 안내한 2027년 법정 지급기한은 4월 9일입니다. 2026년에는 국세청이 이보다 빠른 3월 18일까지 회사로 지급하겠다고 안내했습니다. 내 통장에 들어오는 날은 회사의 자금 일정에 따라 다릅니다. 환급액은 회사가 주는 원천징수영수증이나 홈택스의 지급명세서에서 확인할 수 있습니다.
