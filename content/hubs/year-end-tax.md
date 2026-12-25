@@ -17,6 +17,7 @@ category: 세금·환급
 | 월세를 내고 있을 때 돌려받는 방법 | [월세 세액공제 조건과 받는 방법](/posts/monthly-rent-tax-credit-2026/) |
 | 자료를 조회하고 회사에 내는 방법과 일정 | [연말정산 간소화 서비스 일정과 이용법](/posts/year-end-tax-simplified-2027/) |
 | 빠뜨린 항목이 없는지 마지막으로 확인 | [연말정산 놓치기 쉬운 공제 항목](/posts/year-end-tax-missed-deductions/) |
+| 환급금이 언제 들어오고 어디서 조회하는지 | [연말정산 환급금 지급일과 조회 방법](/posts/year-end-tax-refund-date/) |
 
 ## 처음이라면 이 순서로
 
