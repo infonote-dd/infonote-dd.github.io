@@ -12,6 +12,7 @@ sources:
   - 경찰민원24 - 제2종 운전면허증 갱신 | https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-084
   - 한국도로교통공단 안전운전 통합민원 - 업무별 준비물·수수료 | https://www.safedriving.or.kr/diGuide/selectDiGuide18.do
   - 한국도로교통공단 안전운전 통합민원 - 고령운전자 교통안전교육 | https://www.safedriving.or.kr/oldTraSafeEdu/selectOldTraSafeEduGuide.do
+  - 국가법령정보센터 - 도로교통법 제87조(운전면허증의 갱신과 정기 적성검사) | https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1025450551
   - 정책브리핑(경찰청) - 2026년 달라지는 도로교통법령 (2026.1.5.) | https://www.korea.kr/news/policyNewsView.do?newsId=148957500
 ---
 **운전면허 갱신 기간은 2026년 1월 1일부터 '생일 전후 각각 6개월'로 바뀌었습니다.** 2026년이 갱신하는 해인 사람은 예전 기간과 새 기간을 모두 쓸 수 있습니다. 생일이 1월에서 6월 사이라면 2026년 12월 31일이 마지막 날이고, 7월 이후라면 생일에서 6개월이 지난 날까지 할 수 있습니다. 1종 면허와 70세 이상의 2종 면허는 적성검사를 받아야 하고, 그 밖의 2종 면허는 신체검사 없이 면허증만 갱신합니다.
