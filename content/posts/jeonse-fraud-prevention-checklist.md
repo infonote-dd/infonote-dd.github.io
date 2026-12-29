@@ -44,7 +44,7 @@ sources:
 
 보증금이 집값에 가까울수록 집이 경매로 넘어갔을 때 돌려받지 못할 위험이 커집니다. 시세는 한 곳만 보지 말고 비교하세요.
 
-- 국토교통부 실거래가 공개시스템 (rt.molit.go.kr)
+- 국토교통부 실거래가 공개시스템 (rt.molit.go.kr, 보는 법은 [아파트 실거래가 조회 방법](/posts/apartment-real-price-check/))
 - 부동산테크 (rtech.or.kr)
 - 부동산 공시가격 (realtyprice.kr)
 - 안심전세 앱
