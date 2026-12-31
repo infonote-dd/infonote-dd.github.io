@@ -59,7 +59,7 @@ KISA 보호나라가 안내하는 피해 대응 방법입니다.
 
 ## 함께 보면 좋은 글
 
-내 명의로 휴대폰이 몰래 개통됐는지 조회하고 새 개통을 막는 방법은 [내 명의 휴대폰 개통 조회와 가입제한 신청 방법](/posts/msafer-phone-identity-theft-check/)에 정리했습니다. 생성형 AI 결과물 표시 의무 같은 AI 관련 제도는 [AI 기본법 주요 내용과 시행일](/posts/ai-basic-act-key-points/)에서 확인할 수 있습니다.
+내 명의로 휴대폰이 몰래 개통됐는지 조회하고 새 개통을 막는 방법은 [내 명의 휴대폰 개통 조회와 가입제한 신청 방법](/posts/msafer-phone-identity-theft-check/)에 정리했습니다. 생성형 AI 결과물 표시 의무 같은 AI 관련 제도는 [AI 기본법 주요 내용과 시행일](/posts/ai-basic-act-key-points/)에서 확인할 수 있습니다. 첨부파일이나 링크를 열었다가 PC 파일이 암호화됐다면 [랜섬웨어 예방 수칙과 감염됐을 때 신고·복구 방법](/posts/ransomware-prevention-report/)의 대응 순서를 따릅니다.
 
 ## 자주 묻는 질문
 
